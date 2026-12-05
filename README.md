@@ -35,9 +35,21 @@ Utan fakturadata används mätarens värden direkt.
 
 ## Installation
 
+### Via Marketplace (HACS)
+
+1. Öppna Inställningar → Marketplace (HACS på äldre Home Assistant) → ⋮ → **Anpassade repositories**.
+2. Lägg till `https://github.com/Kenn1b/ha-elkollen` med kategorin **Dashboard**.
+3. Sök upp **Elkollen** och installera. Resursen läggs till automatiskt.
+4. Ladda om sidan i webbläsaren.
+
+### Manuellt
+
 1. Lägg `elkollen-card.js` i `/config/www/`.
 2. Lägg till resursen under Inställningar → Kontrollpaneler → ⋮ → Resurser: `/local/elkollen-card.js`, typ JavaScript-modul.
-3. Lägg kortet i en kontrollpanel. Det passar bäst ensamt i en vy av typen **Panel**.
+
+### Lägg till kortet
+
+Lägg kortet i en kontrollpanel. Det passar bäst ensamt i en vy av typen **Panel**, gärna som en egen panel i sidomenyn.
 
 ## Konfiguration
 
