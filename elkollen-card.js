@@ -1,5 +1,6 @@
 // Elkollen – lättbegriplig elpanel för Home Assistant. Läser dygnsvärden från HA:s långtidsstatistik + live-värden för idag.
 // https://github.com/Kenn1b/ha-elkollen
+const EK_VERSION = '1.1.0';
 const EK_DEFAULTS = {
   total: null,       // sensor med dygnets ackumulerade förbrukning i kWh, t.ex. från Tibber Pulse (krävs)
   cost: null,        // sensor med dygnets ackumulerade kostnad i kr (valfri)
@@ -292,7 +293,7 @@ class ElkollenCard extends HTMLElement {
     const row = this._hist[this._idx], k = this._hk(row.datum), p = this._hp(row.datum), mh = this._mh(row.datum) || [];
     if (!k) return;
     const hasP = p.some(v => v != null);
-    const W = Math.max(280, box.clientWidth || 600), Ht = 210, m = { l: 40, r: hasP ? 40 : 8, t: 16, b: 24 };
+    const W = Math.max(280, box.clientWidth || 600), Ht = 210, m = { l: 40, r: hasP ? 40 : 8, t: 26, b: 24 };
     const iw = W - m.l - m.r, ih = Ht - m.t - m.b, bw = iw / 24;
     const maxK = Math.max(...k.filter(v => v != null), 0.1), sk = ekStep(maxK / 4), topK = Math.ceil(maxK / sk) * sk;
     const pv = p.filter(v => v != null), maxP = Math.max(...pv, 0.5), sp = ekStep(maxP / 4), topP = Math.ceil(maxP / sp) * sp;
@@ -300,7 +301,7 @@ class ElkollenCard extends HTMLElement {
     let s = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Förbrukning och elpris per timme">`;
     for (let v = 0; v <= topK + 1e-9; v += sk) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yk(v)}" y2="${yk(v)}" stroke="var(--ek-line)"/><text x="${m.l - 6}" y="${yk(v) + 4}" text-anchor="end" font-size="11" fill="var(--ek-muted)">${ekFmt(v, sk < 1 ? 1 : 0)}</text>`;
     if (hasP) for (let v = 0; v <= topP + 1e-9; v += sp) s += `<text x="${W - m.r + 6}" y="${yp(v) + 4}" font-size="11" fill="var(--ek-accent)">${ekFmt(v, sp < 1 ? 1 : 0)}</text>`;
-    s += `<text x="${m.l - 6}" y="${m.t - 5}" text-anchor="end" font-size="10" fill="var(--ek-muted)">kWh</text>${hasP ? `<text x="${W - m.r + 6}" y="${m.t - 5}" font-size="10" fill="var(--ek-accent)">kr</text>` : ''}`;
+    s += `<text x="${m.l - 6}" y="${m.t - 14}" text-anchor="end" font-size="10" fill="var(--ek-muted)">kWh</text>${hasP ? `<text x="${W - m.r + 6}" y="${m.t - 14}" font-size="10" fill="var(--ek-accent)">kr</text>` : ''}`;
     k.forEach((v, h) => {
       const x = m.l + h * bw, mv = Math.min(mh[h] || 0, v || 0);
       if (v != null) s += `<rect x="${(x + bw * .12).toFixed(1)}" y="${yk(v).toFixed(1)}" width="${Math.max(2, bw * .76).toFixed(1)}" height="${(m.t + ih - yk(v)).toFixed(1)}" rx="2" fill="var(--ek-cool)" opacity=".6"/>`;
@@ -547,5 +548,6 @@ class ElkollenCard extends HTMLElement {
   }
 }
 if (!customElements.get('elkollen-card')) customElements.define('elkollen-card', ElkollenCard);
+console.info(`%c ELKOLLEN %c ${EK_VERSION} `, 'color:#1d1503;background:#e08a00;font-weight:700', 'color:#e08a00');
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'elkollen-card', name: 'Elkollen', description: 'Lättbegriplig vy över dygnets el och kostnad' });
