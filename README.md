@@ -10,11 +10,16 @@ Kortet läser direkt ur Home Assistants egen statistik. Det behövs ingen extra 
 
 ## Vad kortet visar
 
+- **Imorgon:** morgondagens elpris jämfört med idag, billigaste och dyraste timmen, de billigaste timmarna i rad och vad en körning med varje prisstyrd apparat kostar i det billigaste och dyraste fönstret. Innan morgondagens priser kommit (vid 13-tiden) visas resten av idag.
 - **Dygnet:** förbrukning och kostnad, med en bedömning mot ett vanligt dygn (snittet av de 30 dagarna innan) och dygnets snittpris. Bläddra bakåt dag för dag med pilarna.
+- **Timme för timme:** förbrukningen per timme med elpriset ovanpå, hur mycket du betalade per kWh jämfört med dygnets snittpris och när de prisstyrda apparaterna gick.
 - **Vart tog elen vägen?** Varje separat uppmätt apparat i kronor och kWh, plus "Övrigt i hemmet" för resten.
 - **De senaste dagarna:** stapeldiagram i kronor eller kWh. Tryck på en stapel för att se den dagen.
 - **Månaden:** hittills, snitt per dag och en prognos för hela månaden, jämfört med förra månaden.
+- **Elprisstyrningen:** vad de prisstyrda apparaterna (till exempel tvätt, tork och disk) har sparat eller kostat extra under månaden, jämfört med om de hade gått på dygnets snittpris.
 - **Bra att veta:** tips som räknas fram ur din egen data, till exempel vad en server som alltid är på kostar per år, vad ett torkpass kostar och vilka dagar elen var billigast och dyrast.
+
+Alla rutor utom dygnets siffror går att fälla ihop. Ihopfällda visar de rubriken och en sammanfattning, och ^ i hörnet visar resten. Webbläsaren kommer ihåg vilka rutor som är öppna.
 
 Kortet följer HA:s tema, både ljust och mörkt.
 
@@ -24,6 +29,7 @@ Kortet följer HA:s tema, både ljust och mörkt.
 - Valfritt: en sensor med **dygnets ackumulerade kostnad** i kronor.
 - Valfritt: **dagliga utility_meter-sensorer** för de apparater du mäter separat.
 - Valfritt: Tibber-integrationens **fakturadata**. Då visar kortet exakt samma siffror som Tibber-appen.
+- Valfritt: integrationen [Tibber Prices](https://github.com/jpawlowski/hass.tibber_prices) för **timpriser** idag och imorgon. Den behövs för rutan Imorgon och för elpriset i timvyn de dagar som inte är fakturerade än.
 
 Sensorerna måste ha långtidsstatistik (`state_class`), vilket energisensorer normalt har.
 
@@ -66,10 +72,18 @@ devices:
   - entity: sensor.torktumlare_dygn
     name: Torktumlare
     where: Badrummet
+    smart: true
   - entity: sensor.server_dygn
     name: Servern
     where: Alltid på
     server: true
+  - entity: sensor.diskmaskin_dygn
+    name: Diskmaskin
+    where: Köket
+    smart: true
+prices:
+  domain: tibber_prices
+  service: get_chartdata
 ```
 
 | Nyckel | Krävs | Beskrivning |
@@ -80,6 +94,8 @@ devices:
 | `billedCost` | nej | Statistik-ID för Tibbers fakturerade kostnad. |
 | `days` | nej | Hur många dagar bakåt som hämtas. Standard 60. |
 | `devices` | nej | Apparater med egen mätare (se nedan). Utan dem döljs "Vart tog elen vägen?". |
+| `prices` | nej | Tjänst som ger timpriser, `domain: tibber_prices` och `service: get_chartdata`. Utan den döljs rutan Imorgon. |
+| `blockHours` | nej | Hur många timmar i rad rutan Imorgon letar billigaste fönster för. Standard 3. |
 
 Varje apparat har:
 
@@ -89,6 +105,7 @@ Varje apparat har:
 | `name` | Namnet som visas. Innehåller det "tork" används apparaten i tipset om torktumlaren. |
 | `where` | Kort undertext, till exempel rummet. |
 | `server` | `true` för en apparat som alltid är på. Den får ett eget tips om årskostnaden. |
+| `smart` | `true` för en apparat som körs när elen är billig, till exempel tvätt, tork och disk. Den syns i timvyn, i rutan Imorgon och i rutan Elprisstyrningen. |
 
 ## Släkting
 
