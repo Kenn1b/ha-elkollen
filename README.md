@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Kenn1b/kenn1b/main/assets/logo.svg" width="72" align="right" alt="Kenn1b">
+
 # Elkollen för Home Assistant
 
 Ett Lovelace-kort som gör elförbrukningen lätt att förstå, även för den som inte bryr sig om kWh. Det svarar på några enkla frågor: hur mycket el gick det åt i dag, var det mer eller mindre än vanligt, vart tog elen vägen och vad landar månaden på?
